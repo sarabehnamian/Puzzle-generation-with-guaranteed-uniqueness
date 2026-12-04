@@ -3,7 +3,7 @@
 
 \subsection{Certified banks}
 
-Every puzzle in the four banks was certified unique by MiniSat and, independently, by CP-SAT, and every clue of every puzzle is necessary. Table~\ref{tab:bank} shows the ladder levels. Minimal puzzles rarely sit at L1: removing every redundant clue removes the easy routes, so the weakest engine that suffices is usually single-constraint elimination (L2) or failed-literal probing (L3). Minimal Sudoku is the exception, because with 9 digits per unit a few givens already create hidden singles; across 9{,}500 random minimal Sudoku none needed more than L3. The ladder separates the families: Killer reaches L4 in a fifth of the puzzles and L5 in four, zebra reaches L4 in about one in nine, and $5{\times}5$ Futoshiki never needs more than L3. Puzzles generated from the hard text templates have a similar level distribution to plain ones, because the templates change the wording, not the constraint.
+Every puzzle in the four banks was certified unique by MiniSat and, independently, by CP-SAT, and every clue of every puzzle is necessary. Table~\ref{tab:bank} shows the ladder levels. Minimal puzzles rarely sit at L1: removing every redundant clue removes the easy routes, so the weakest engine that suffices is usually single-constraint elimination (L2) or failed-literal probing (L3). Minimal Sudoku is the exception, because with 9 digits per unit a few givens already create hidden singles; across 9{,}500 random minimal Sudoku none needed more than L3. The ladder separates the families: Killer reaches L4 in a fifth of the puzzles and L5 in only four puzzles, zebra reaches L4 in about one in nine, and $5{\times}5$ Futoshiki never needs more than L3. Puzzles generated from the hard text templates have a similar level distribution to plain ones, because the templates change the wording, not the constraint.
 
 \begin{table*}[t]
 \centering
@@ -23,7 +23,7 @@ Family & $n$ & L1 & L2 & L3 & L4 & L5 & clues (mean) \\
 
 Figure~\ref{fig:example} shows one puzzle end to end: the text, the two Sonnet encodings (here identical clue by clue up to letter case, and proved equivalent), and the chain of forced facts with the minimal clue set behind each. Table~\ref{tab:e1} and Figure~\ref{fig:e1} give the error rates.
 
-On plain template text the two Sonnet encoders made no error and Haiku one (a direction flip): \EOnePlainClueC of 3$\times$\EOnePlainClues clue encodings was wrong. On hard templates Sonnet~A produced \EOneHardErrNA wrong puzzle, Sonnet~B \EOneHardErrNB and Haiku \EOneHardErrNC of 100 (\EOneHardErrC). On paraphrased text the encoders were wrong on 3--4 of \EOneParaN puzzles (Sonnet~A \EOneParaErrA, Haiku \EOneParaErrC). Apart from Haiku on hard templates these rates are low and their intervals are wide; the more useful result is the audit of what went wrong (Section~\ref{sec:audit}).
+On plain template text the two Sonnet encoders made no error and Haiku one (a direction flip): \EOnePlainClueC{} of \EOnePlainCells{} clue encodings (three encoders $\times$ \EOnePlainClues{} clues) was wrong. On hard templates Sonnet~A produced \EOneHardErrNA wrong puzzle, Sonnet~B \EOneHardErrNB and Haiku \EOneHardErrNC of 100 (\EOneHardErrC). On paraphrased text the encoders were wrong on 3--4 of \EOneParaN puzzles (Sonnet~A \EOneParaErrA, Haiku \EOneParaErrC). Apart from Haiku on hard templates these rates are low and their intervals are wide; the more useful result is the audit of what went wrong (Section~\ref{sec:audit}).
 
 \begin{table*}[t]
 \centering
@@ -146,6 +146,47 @@ Family & Haiku & Sonnet & Opus \\
 \caption{E3. Exact-solution rate by ladder level, family and model (95\% bootstrap intervals; 8 puzzles per cell except Killer L5 with 4). Sudoku has no L4--L5 cells because none occurred among 9{,}500 generated puzzles; Futoshiki $5{\times}5$ has none above L3.}
 \label{fig:acc}
 \end{figure*}
+
+
+\subsection{E3 extension: a small open-weights model}
+\label{sec:smallmodel}
+
+To extend the size axis of E3 below the API models, we evaluated a 4B
+open-weights model --- \texttt{SZL-Nemotron-Mini-4B-Estate-v1}, a
+Nemotron-Mini-4B-Instruct fine-tune served locally with vLLM --- on \ESmallN{}
+certified puzzles sampled with a fixed seed from the fair range (L1--L3),
+three per family, one puzzle per call. Scoring is crude containment (the
+certified value and its position must both appear in the output; grid
+families count solution digits present in the output text), so a correct
+grid in an unexpected format could score zero; full outputs are preserved
+in the released results file for hand-scoring.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lcc}
+\toprule
+Family & Level range & Crude cell accuracy \\
+\midrule
+Zebra & L1--L2 & \ESmallZebra \\
+Sudoku & L1--L3 & \ESmallSudoku \\
+Killer & L3 & \ESmallKiller \\
+Futoshiki & L2 & \ESmallFutoshiki \\
+\bottomrule
+\end{tabular}
+\caption{E3 extension. A 4B open-weights model on \ESmallN{} certified puzzles
+(one puzzle per call, fixed seed). The model answered all \ESmallAnswered{} calls.}
+\label{tab:smallmodel}
+\end{table}
+
+The model answered all \ESmallAnswered{} calls. Zebra relational reasoning partially
+survives at 4B (one L2 puzzle scored \ESmallZebraHi, another \ESmallZebraLo), while every
+grid family scored zero across all levels. This sharpens the
+solution-carrying reading of Section 3.4: at 4B, the bookkeeping a
+$9{\times}9$ grid requires appears entirely absent, while pairwise
+relational deduction remains partially within reach --- a collapse by
+family rather than by level, consistent with a capacity limit rather
+than a deductive one. Full verbatim outputs and the fixed-seed
+evaluation script are in \texttt{extensions/small-open-model-eval/}.
 
 \subsection{E4: evolving fair puzzles against a solver}
 
