@@ -1,6 +1,6 @@
 {
  "schema": "szl.reasoning-eval/v1",
- "source_benchmark": "Behnamian 2025 certified unique-solution puzzles",
+ "source_benchmark": "Behnamian 2026 certified unique-solution puzzles",
  "model": "SZLHOLDINGS/SZL-Nemotron-Mini-4B-Estate-v1",
  "n_puzzles": 12,
  "levels": "L1-L3 fair",

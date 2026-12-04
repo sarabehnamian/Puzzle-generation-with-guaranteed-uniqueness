@@ -1,10 +1,10 @@
-# Session notes: API rerun + new figures (2–3 Nov 2026)
+# Session notes: paper to submission (updated 4 Dec 2026)
 
 Where things stand, so the work can continue from here.
 
 ## Status in one line
-Everything has been rerun through the API, all figures are redrawn, and the paper text is rewritten.
-**Nothing is committed yet.** Everything is on branch `api-rerun`; the original study is untouched on `main`.
+Everything is committed on `main`: the eight review PRs of 2026-11-22 are merged (4B extension, E1 audit, rebuilt PDF, certified banks), and the 2026-12-04 revision removed the last hardcoded numbers and added current citations. The manuscript is being prepared for submission; the default branch `api-rerun` is kept content-identical to `main` so Overleaf shows the co-authored version.
+
 
 ## What was done
 1. **Cloned** the repo and set up a venv at `.venv/` (the pinned versions in `requirements.txt` don't
